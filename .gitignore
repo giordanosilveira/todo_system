@@ -1,0 +1,42 @@
+# Ignore bundler config.
+/.bundle
+
+# Ignore all environment files.
+/.env*
+
+# Ignore all logfiles and tempfiles.
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+/tmp/pids/*
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# Ignore storage and DB (SQLite)
+/storage/*
+!/storage/.keep
+/tmp/storage/*
+!/tmp/storage/
+!/tmp/storage/.keep
+/db/*.sqlite3
+/db/*.sqlite3-journal
+
+# Ignore asset builds
+/public/assets
+/public/packs
+/public/packs-test
+/public/vite-assets
+
+# Ignore coverage reports
+/coverage
+
+# Ignore master key for decrypting credentials and more.
+/config/master.key
+
+# Ignore IDE/editor files
+/.vscode
+/.idea
+.DS_Store
+*~
