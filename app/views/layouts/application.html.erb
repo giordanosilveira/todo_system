@@ -23,6 +23,15 @@
   </head>
 
   <body>
+    <% if logged_in? %>
+      Olá, <%= current_user.email %> |
+    <%= link_to "Logout", logout_path, method: :delete %>
+    <% if admin? %>
+      | Você é administrador!
+    <% end %>
+    <% else %>
+      <%= link_to "Login", new_session_path %>
+    <% end %>
     <%= yield %>
   </body>
 </html>
