@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_06_04_000119) do
+ActiveRecord::Schema[8.0].define(version: 2025_06_10_213757) do
   create_table "profiles", force: :cascade do |t|
     t.string "bio"
     t.integer "user_id", null: false
@@ -46,6 +46,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_06_04_000119) do
     t.string "city"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "email"
+    t.string "password_digest"
+    t.boolean "admin"
   end
 
   add_foreign_key "profiles", "users"
