@@ -1,13 +1,15 @@
-<h1>Tasks</h1>
+<h1>Minhas Tarefas</h1>
+
+<%= link_to 'Nova Tarefa', new_task_path %>
 
 <ul>
   <% @tasks.each do |task| %>
     <li>
       <%= link_to task.title, task_path(task) %>
-      - <%= link_to 'Edit', edit_task_path(task) %>
-      - <%= link_to 'Delete', task_path(task), method: :delete, data: { confirm: "Are you sure?" } %>
+      (<%= task.done ? "Feita" : "Pendente" %>)
+      <%= link_to 'Editar', edit_task_path(task) %> |
+      <%= link_to 'Excluir', task_path(task), method: :delete, data: { confirm: 'Tem certeza?' } %>
     </li>
   <% end %>
 </ul>
 
-<%= link_to 'New Task', new_task_path %>
