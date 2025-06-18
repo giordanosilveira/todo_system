@@ -1,15 +1,39 @@
-<h1>Minhas Tarefas</h1>
+<section class="w-3/5 h-screen pr-4 border-r border-gray-200">
+  <div class="flex justify-between items-center gap-2 border-b border-gray-300 py-2">
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-bars fa-xl text-gray-500"></i>
+      <h1 class="text-xl font-semibold">Minhas Tarefas</h1>
+    </div>
+    <button class="bg-purple-400 text-white px-4 py-2 rounded hover:bg-purple-600">
+      <%= link_to 'Nova Tarefa', new_task_path, class: 'text-white' %>
+    </button>
+  </div>
+  <div class="flex items-center gap-2 mt-4">
+    <i class="fa-solid fa-chevron-down fa-xs text-gray-500"></i>
+    <h5 class="text-xs font-semibold">A Fazer</h5>
+    <span class="text-gray-500 text-xs">(<%= @tasks.count %>)</span>
+  </div>
+  <ul class="mt-1.5">
+    <% @tasks.each do |task| %>
+      <li class="flex items-center justify-between text-purple-400 w-full px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-200">
+        <div>
+          <i class="fa-regular fa-note-sticky"></i>
+          <%= link_to task.title, task_path(task) %>
+        </div>
+        <div class="space-x-2">
+          <a href="<%= edit_task_path(task) %>">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </a>
+          <a href="<!% task_path(task) %>" data-method="delete" data-confirm="Tem certeza?">
+            <i class="fa-solid fa-trash-can"></i>
+          </a>
+        </div>
+      </li>
+      <div class="border-b border-gray-300"></div>
+    <% end %>
+  </ul>
+</section>
+<section class="w-2/5">
 
-<%= link_to 'Nova Tarefa', new_task_path %>
-
-<ul>
-  <% @tasks.each do |task| %>
-    <li>
-      <%= link_to task.title, task_path(task) %>
-      (<%= task.done ? "Feita" : "Pendente" %>)
-      <%= link_to 'Editar', edit_task_path(task) %> |
-      <%= link_to 'Excluir', task_path(task), method: :delete, data: { confirm: 'Tem certeza?' } %>
-    </li>
-  <% end %>
-</ul>
+</section>
 
