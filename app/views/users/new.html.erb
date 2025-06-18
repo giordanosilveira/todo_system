@@ -36,6 +36,12 @@
     <%= form.password_field :password_confirmation %>
   </div>
 
+  <h3>Perfil</h3>
+  <%= form.fields_for :profile do |pf| %>
+    <%= pf.label :bio %>
+    <%= pf.text_area :bio %>
+  <% end %>
+
   <div>
     <%= form.submit "Cadastrar" %>
   </div>

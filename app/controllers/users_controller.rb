@@ -4,6 +4,7 @@ class UsersController < ApplicationController
 
   def new
     @user = User.new
+    @user.build_profile
   end
 
   def create
@@ -19,6 +20,6 @@ class UsersController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:first_name, :last_name, :city, :admin, :email, :password, :password_confirmation)
+    params.require(:user).permit(:first_name, :last_name, :city, :email, :password, :password_confirmation, :admin, profile_attributes: [ :bio ])
   end
 end
