@@ -1,0 +1,7 @@
+<h1>Nova Tag</h1>
+<%= render "form", tag: @tag %>
+<% if @from_task_id.present? %>
+  <%= link_to "Voltar para edição da tarefa", edit_task_path(@from_task_id), class: "btn btn-link" %>
+<% end %>
+<%= link_to 'Voltar', tags_path %>
+<%= link_to 'Ver Tags', tags_path %>

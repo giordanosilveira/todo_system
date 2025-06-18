@@ -1,0 +1,11 @@
+<h1><%= @tags.name %></h1>
+<p>
+  <strong>Id:</strong>
+  <%= @tags.id %>
+</p>
+<p>
+  <strong>Nome:</strong>
+  <%= @tags.name %>
+</p>
+<%= link_to 'Editar', edit_tag_path(@tags) %> |
+<%= link_to 'Voltar', tags_path %>

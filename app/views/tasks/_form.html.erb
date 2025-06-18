@@ -15,6 +15,12 @@
   </div>
 
   <div>
+    <%= form.label :tag_ids, "Tags" %><br>
+    <%= form.collection_check_boxes(:tag_ids, Tag.all, :id, :name) %>
+  </div>
+  <%= link_to "Criar nova tag", new_tag_path(from_task_id: @task&.id), class: "btn btn-secondary" %>
+
+  <div>
     <%= form.submit %>
   </div>
 <% end %>

@@ -10,6 +10,9 @@ Rails.application.routes.draw do
   # Tarefas (CRUD completo)
   resources :tasks
 
+  # Tags (CRUD completo)
+  resources :tags
+
   # Página inicial
   root "tasks#index"
 

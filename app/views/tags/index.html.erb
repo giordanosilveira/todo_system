@@ -1,0 +1,13 @@
+<h1>Tags criadas</h1>
+<%= link_to 'Nova Tag', new_tag_path %>
+
+<ul>
+  <% @tags.each do |tag| %>
+    <li>
+      <%= link_to tag.name, tag_path(tag) %>
+      <%= link_to 'Editar', edit_tag_path(tag) %> |
+      <%= link_to 'Excluir', tag_path(tag), method: :delete, data: { confirm: 'Tem certeza?' } %>
+    </li>
+  <% end %>
+</ul>
+
