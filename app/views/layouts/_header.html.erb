@@ -1,0 +1,9 @@
+<aside class="p-2">
+    <div 
+        class="size-10 rounded-2xl bg-gray-400 flex justify-center items-center">
+        <%# get first character of user first name %>
+        <p class="cursor-pointer text-center uppercase font-semibold text-gray-800 text-lg">
+            <%= current_user.first_name[0] if current_user %>
+        </p>
+    </div>
+</aside>
