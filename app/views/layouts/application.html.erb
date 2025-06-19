@@ -24,11 +24,11 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-gray-100 flex min-h-screen">
+  <body x-data="Main()" class="bg-gray-100 flex min-h-screen">
     
     <%= render "layouts/header" %>
 
-    <main class="bg-white w-full p-6 h-screen overflow-y-auto">
+    <main class="bg-white w-full h-screen overflow-y-auto flex">
       <%= yield %>
     </main>
 

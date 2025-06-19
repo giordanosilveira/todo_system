@@ -1,5 +1,5 @@
-<section class="w-3/5 h-screen pr-4 border-r border-gray-200">
-  <div class="flex justify-between items-center gap-2 border-b border-gray-300 py-2">
+<section class="w-3/5 h-screen py-6 px-6 border-r border-gray-200">
+  <div class="flex justify-between items-center gap-2 py-2">
     <div class="flex items-center gap-2">
       <i class="fa-solid fa-bars fa-xl text-gray-500"></i>
       <h1 class="text-xl font-semibold">Minhas Tarefas</h1>
@@ -15,17 +15,19 @@
   </div>
   <ul class="mt-1.5">
     <% @tasks.each do |task| %>
-      <li class="flex items-center justify-between text-purple-400 w-full px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-200">
+      <li
+        x-on:click="selectTask('<%= j task.title %>', '<%= j task.description %>', '<%= j task.done %>', '<%= j task.created_at.strftime("%d/%m/%Y - %H:%M:%S") %>')"  
+        class="flex items-center justify-between text-purple-400 w-full px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-200">
         <div>
           <i class="fa-regular fa-note-sticky"></i>
-          <%= link_to task.title, task_path(task) %>
+          <%= task.title %>
         </div>
         <div class="space-x-2">
           <a href="<%= edit_task_path(task) %>">
-            <i class="fa-solid fa-pen-to-square"></i>
+            <i class="fa-solid fa-pen-to-square text-emerald-400"></i>
           </a>
           <a href="<!% task_path(task) %>" data-method="delete" data-confirm="Tem certeza?">
-            <i class="fa-solid fa-trash-can"></i>
+            <i class="fa-solid fa-trash-can text-emerald-400"></i>
           </a>
         </div>
       </li>
@@ -33,7 +35,16 @@
     <% end %>
   </ul>
 </section>
-<section class="w-2/5">
-
+<section x-show="task.show" class="w-2/5">
+  <header class="flex items-center gap-2 py-3 pl-6 border-b border-gray-300">
+    <i class="fa-solid fa-calendar-days text-emerald-500"></i>
+    <p x-text="task.created_at" class="text-emerald-400 font-thin"></p>
+  </header>
+  <main>
+    <h2 x-text="task.title" class="p-2 text-purple-400 text-lg font-semibold"></h2>
+    <textarea x-text="task.description" class="w-full h-36 p-2 border-b border-gray-300 text-gray-800" readonly></textarea>
+  </main>
+  <footer class="flex items-center justify-between0">
+  </footer>
 </section>
 
