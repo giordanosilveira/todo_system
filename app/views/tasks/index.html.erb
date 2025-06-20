@@ -4,47 +4,101 @@
       <i class="fa-solid fa-bars fa-xl text-gray-500"></i>
       <h1 class="text-xl font-semibold">Minhas Tarefas</h1>
     </div>
-    <button class="bg-purple-400 text-white px-4 py-2 rounded hover:bg-purple-600">
-      <%= link_to 'Nova Tarefa', new_task_path, class: 'text-white' %>
-    </button>
   </div>
+  <input 
+    type="text" 
+    placeholder="+ Nova tarefa"
+    x-on:keyup.enter="addTask"
+    x-model="newTaskTitle"
+    class="w-full px-3 py-2 bg-gray-100 rounded-lg mt-4 focus:outline-none focus:ring-2 focus:ring-purple-400">
   <div class="flex items-center gap-2 mt-4">
     <i class="fa-solid fa-chevron-down fa-xs text-gray-500"></i>
     <h5 class="text-xs font-semibold">A Fazer</h5>
-    <span class="text-gray-500 text-xs">(<%= @tasks.count %>)</span>
+    <span class="text-gray-500 text-xs"></span>
   </div>
   <ul class="mt-1.5">
-    <% @tasks.each do |task| %>
+    <template x-for="(task, index) in tasks" :key="index">
       <li
-        x-on:click="selectTask('<%= j task.title %>', '<%= j task.description %>', '<%= j task.done %>', '<%= j task.created_at.strftime("%d/%m/%Y - %H:%M:%S") %>')"  
+        x-on:click="selectTask(index)"  
         class="flex items-center justify-between text-purple-400 w-full px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-200">
-        <div>
+        <div class="flex items-center gap-2">
           <i class="fa-regular fa-note-sticky"></i>
-          <%= task.title %>
+          <p x-text="task.title"></p>
         </div>
         <div class="space-x-2">
-          <a href="<%= edit_task_path(task) %>">
-            <i class="fa-solid fa-pen-to-square text-emerald-400"></i>
-          </a>
-          <a href="<!% task_path(task) %>" data-method="delete" data-confirm="Tem certeza?">
+          <a href="#">
             <i class="fa-solid fa-trash-can text-emerald-400"></i>
           </a>
         </div>
       </li>
       <div class="border-b border-gray-300"></div>
-    <% end %>
+    </template>
   </ul>
 </section>
-<section x-show="task.show" class="w-2/5">
-  <header class="flex items-center gap-2 py-3 pl-6 border-b border-gray-300">
-    <i class="fa-solid fa-calendar-days text-emerald-500"></i>
-    <p x-text="task.created_at" class="text-emerald-400 font-thin"></p>
+<section x-show="showTaskForm" class="w-2/5">
+  <header class="flex items-center justify-between gap-2 py-3 px-3 border-b border-gray-300">
+    <div class="flex items-center gap-2">
+      <i class="fa-solid fa-calendar-days text-emerald-500"></i>
+      <p x-ref="task_created_at" class="text-emerald-400 font-thin"></p>
+    </div>
+    <input
+      x-on:change="updateTask('done')"
+      x-model="form.done"
+      x-ref="task_done"
+      type="checkbox"
+      class="cursor-pointer size-4 focus:ring-emerald-500 hover:ring-emerald-500 checked:border-emerald-500">
   </header>
-  <main>
-    <h2 x-text="task.title" class="p-2 text-purple-400 text-lg font-semibold"></h2>
-    <textarea x-text="task.description" class="w-full h-36 p-2 border-b border-gray-300 text-gray-800" readonly></textarea>
+  <main class="px-2">
+    <input
+      x-on:input.debounce.800ms="updateTask('title')" 
+      x-model="form.title" 
+      x-ref="task_title" 
+      class="p-1 w-full focus text-purple-400 text-lg font-semibold focus:outline-none focus:ring-1 focus:ring-purple-400 rounded-lg" 
+      type="text">
+    <textarea
+      x-on:input.debounce.800ms="updateTask('description')" 
+      x-model="form.description" 
+      x-ref="task_description" 
+      class="w-full h-36 p-2 border-b border-gray-300 text-gray-800 mt-2 focus:outline-none focus:ring-1 focus:ring-purple-400 rounded-lg">
+    </textarea>
   </main>
   <footer class="flex items-center justify-between0">
+    <nav class="p-2 flex items-center gap-2 flex-wrap">
+      <template x-for="tag in tags" :key="tag.id">
+        <p class="bg-purple-100 text-purple-500 px-2 py-1 rounded-full text-xs" x-text="tag.name"></p>
+      </template>
+      
+      <button 
+        x-on:click="fetchTags(); showTagModal = true"
+        class="relative border border-purple-400 flex justify-center items-center px-2 py-2 cursor-pointer rounded-xl">
+        <i class="fa-solid fa-plus fa-sm text-purple-600"></i>
+        
+        <div 
+          x-show="showTagModal"
+          x-on:click.away="showTagModal = false"
+          class="py-4 px-3 rounded shadow bg-white absolute top-5 right-0 z-10">
+          <input 
+            type="text" 
+            x-model="tag_form.search" 
+            x-on:input="filterTags()"
+            placeholder="Buscar ou criar tag..." 
+            class="px-2 py-1 w-full mb-1 text-xs outline-none font-thin"/>
+        
+          <div class="space-y-2 px-4 max-h-48 overflow-y-auto text-[#1d1d1d] font-thin">
+            <template x-for="tag in filteredTags" :key="tag.id">
+              <p @click="addTagToTask(tag)" class="cursor-pointer text-left hover:bg-purple-100 p-0.5 rounded-2xl text-xs" x-text="tag.name"></p>
+            </template>
+          </div>
+
+          <template x-if="tag_form.search.trim() && !filteredTags.some(t => t.name.toLowerCase() === tag_form.search.trim().toLowerCase())">
+            <button @click="createAndAddTag()" class="cursor-pointer mt-2 text-green-700 text-xs underline">Nova tag "<span x-text="tag_form.search"></span>"</button>
+          </template>
+
+        </div>
+      </button>
+
+
+    </nav>
   </footer>
 </section>
 

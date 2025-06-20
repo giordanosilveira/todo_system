@@ -1,27 +1,182 @@
 const Main = () => ({
     
-    task: {
+    tasks: [],
+    task_id: 0,
+    tags: [],
+    
+    showTaskForm: false,
+    newTaskTitle: '',
+
+    showTagModal: false,
+    filteredTags: [],
+    allTags: [],
+    tag_form: {
+        search: '',
+    },
+
+    //x-model
+    form: {
         title: '',
         description: '',
-        done: false,
-        created_at: '',
-        show: false,
+        done: null,
     },
 
-    init(){
-        console.log('Main component initialized');
+    async init(){
+        await this.fetchTasks();
+        console.log('Tasks fetched:', this.tasks);
     },
 
-    selectTask(title, description, done, created_at) {
-        this.task.title = title;
-        this.task.description = description;
-        this.task.done = done == 'true' ? true : false;
-        this.task.created_at = created_at;
-        this.task.show = true;
-        console.log(`Task selected: ${this.task.title}, Done: ${this.task.done}`);
+    async fetchTags(){
+        const response = await fetch('/tags.json');
+        if (!response.ok) {
+            console.error('Failed to fetch tags:', response.statusText);
+            return;
+        }
+        this.allTags = await response.json();
+        this.filteredTags = JSON.parse(JSON.stringify(this.allTags)) // Inicialmente, exibe todas as tags
+    },
+
+    async fetchTasks() {
+        const response = await fetch('/tasks.json');
+        if (!response.ok) {
+            console.error('Failed to fetch tasks:', response.statusText);
+            return;
+        }
+        this.tasks = await response.json();
+    },
+
+    async addTask(){
+        if (!this.newTaskTitle.trim()) {
+            console.warn('Task title cannot be empty');
+            return;
+        }
+
+        const response = await fetch('/tasks.json', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify({ title: this.newTaskTitle, description: '', done: false })
+        });
+
+        if (!response.ok) {
+            console.error('Failed to add task:', response.statusText);
+            return;
+        }
+
+        const newTask = await response.json();
+        this.tasks.push(newTask);
+        this.newTaskTitle = ''; // Limpa o campo de entrada
+    },
+
+    async updateTask(field){
+        console.log("task: ", this.task_id);
+        const taskId = this.task_id;
+        if (!taskId) {
+            console.error('No task selected for update');
+            return;
+        }
+
+        const updatedData = {
+            [field]: this.form[field]
+        };
+
+        const response = await fetch(`/tasks/${taskId}.json`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify(updatedData)
+        })
+        if (!response.ok) {
+            console.error(`Failed to update task ${taskId}:`, response.statusText);
+            return;
+        }
+        const updatedTask = await response.json();
+        this.__selectTask(updatedTask);
+        this.tasks = this.tasks.map(task =>
+            task.id === updatedTask.id ? updatedTask : task
+        );
+    },
+
+    getCSRFToken() {
+        return document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    },
+
+    __selectTask(task){
+        this.$refs.task_title.value = task.title;
+        this.$refs.task_description.value = task.description;
+        this.$refs.task_created_at.innerText = task.created_at;
+        this.$refs.task_done.checked = task.done;
+        this.tags = task.tags || [];
+    },
+
+    selectTask(index) {
+        const selected = this.tasks[index];
+        if (!selected) return;
+        this.task_id = selected.id;
+        // Atualize os campos manualmente sem trocar a referência
+        this.__selectTask(selected);
+        this.showTaskForm = true;
+    },
+
+    addTagToTask(tag) {
+        const tagIndex = this.tags.findIndex(t => t.id === tag.id);
+        if (tagIndex !== -1) return;
+        this.tags.push(tag);
+
+        if (!this.task_id) {
+            console.error('No task selected to add tag');
+            return;
+        }
+        
+        const updatedIds = this.tags.map(t => t.id);
+        const response = fetch(`/tasks/${this.task_id}.json`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify({ task: { tag_ids: updatedIds } })
+        }).then(res => {
+            if (!res.ok) {
+                console.error('Failed to update task tags:', res.statusText);
+                return;
+            }
+            console.log('Task tags updated successfully', res);
+            return res.json();
+        })
+    },
+
+    async createAndAddTag(){
+        const response = await fetch('/tags.json', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify({ name: this.tag_form.search })
+        });
+        if (!response.ok) {
+            console.error('Failed to create tag:', response.statusText);
+            return;
+        }
+        const newTag = await response.json();
+        this.tag_form.search = ''; // Limpa o campo de entrada
+        this.showTagModal = false; // Fecha o modal após criar a tag
+        this.addTagToTask(newTag); // Adiciona a nova tag à tarefa atual
+    },
+
+
+    filterTags(){
+        const search = this.tag_form.search.toLowerCase();
+        this.filteredTags = this.allTags.filter(tag => 
+            tag.name.toLowerCase().includes(search)
+        );
     }
 
 })
 window.Main = Main;
 window.selectTask = Main().selectTask;
-window.task = Main().task;
