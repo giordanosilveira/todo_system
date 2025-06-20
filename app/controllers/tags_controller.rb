@@ -4,7 +4,7 @@ class TagsController < ApplicationController
   before_action :set_tag, only: [ :edit, :update, :show, :destroy ]
 
   def index
-    @tags = Tag.all
+    render json: Tag.all
   end
 
   def show
@@ -16,11 +16,11 @@ class TagsController < ApplicationController
   end
 
   def create
-    @tag = Tag.new(tag_params)
-    if @tag.save
-      redirect_to tags_path, notice: "Tag criada com sucesso."
+    tag = Tag.new(tag_params)
+    if tag.save
+      render json: tag, status: :created
     else
-      render :new
+      render json: tag.errors, status: :unprocessable_entity
     end
   end
 
