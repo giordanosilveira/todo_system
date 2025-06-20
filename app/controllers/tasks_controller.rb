@@ -63,8 +63,13 @@ class TasksController < ApplicationController
   end
 
   def destroy
-    @task.destroy
-    redirect_to tasks_path, notice: "Tarefa excluída com sucesso."
+    task = current_user.tasks.find(params[:id])
+    task.destroy
+
+    respond_to do |format|
+      format.html { redirect_to tasks_path, notice: "Tarefa excluída." }
+      format.json { head :no_content }
+    end
   end
 
   private

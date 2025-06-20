@@ -21,6 +21,8 @@ const Main = () => ({
         done: null,
     },
 
+    showDeleteModal: false,
+
     async init(){
         await this.fetchTasks();
         console.log('Tasks fetched:', this.tasks);
@@ -99,6 +101,37 @@ const Main = () => ({
         this.tasks = this.tasks.map(task =>
             task.id === updatedTask.id ? updatedTask : task
         );
+    },
+
+    async deleteTask() {
+        if (!this.task_id) {
+            console.error('No task selected for deletion');
+            return;
+        }
+        const response = await fetch(`/tasks/${this.task_id}.json`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-Token': this.getCSRFToken()
+            }
+        });
+        if (!response.ok) {
+            console.error(`Failed to delete task ${this.task_id}:`, response.statusText);
+            return;
+        }
+        this.tasks = this.tasks.filter(task => task.id !== this.task_id);
+        this.task_id = 0;               // Reseta o ID da tarefa selecionada
+        this.showDeleteModal = false;   // Fecha o modal de exclusão
+        this.showTaskForm = false;      // Fecha o formulário de tarefa
+    },
+
+    openDeleteTaskModal(taks_index){
+        const task = this.tasks[taks_index];
+        if (!task) {
+            console.error('Task not found for deletion');
+            return;
+        }
+        this.task_id = task.id;
+        this.showDeleteModal = true;
     },
 
     getCSRFToken() {
