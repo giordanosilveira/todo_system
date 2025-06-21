@@ -36,8 +36,18 @@ class TagsController < ApplicationController
   end
 
   def destroy
-    @tag.destroy
-    redirect_to tags_path, notice: "Tag excluída com sucesso."
+    tag = Tag.find(params[:id])
+    if tag.destroy
+      respond_to do |format|
+        format.html { redirect_to tags_path, notice: "Tag removida com sucesso." }
+        format.json { head :no_content }
+      end
+    else
+      respond_to do |format|
+        format.html { redirect_to tags_path, alert: "Erro ao remover a tag." }
+        format.json { render json: tag.errors, status: :unprocessable_entity }
+      end
+    end
   end
 
   private
