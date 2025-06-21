@@ -24,9 +24,19 @@ const Main = () => ({
     showDeleteModal: false,
     profileMenuOpen: false,
 
+    showProfileModal: false,
+    user_form: {
+        id: 0,
+        first_name: '',
+        last_name: '',
+        email: '',
+        city: '',
+        bio: ''
+    },
+
+
     async init(){
         await this.fetchTasks();
-        console.log('Tasks fetched:', this.tasks);
     },
 
     async fetchTags(){
@@ -74,7 +84,6 @@ const Main = () => ({
     },
 
     async updateTask(field){
-        console.log("task: ", this.task_id);
         const taskId = this.task_id;
         if (!taskId) {
             console.error('No task selected for update');
@@ -149,7 +158,6 @@ const Main = () => ({
                 console.error('Failed to update task tags:', res.statusText);
                 return;
             }
-            console.log('Task tags updated successfully', res);
             return res.json();
         });
 
@@ -184,7 +192,52 @@ const Main = () => ({
         }
         this.allTags = this.allTags.filter(t => t.id !== tag_id); // Remove tag from the list of all tags
         this.filteredTags = this.filteredTags.filter(t => t.id !== tag_id); // Remove tag from the filtered list
-        console.log(`Tag ${tag_id} deleted successfully`);
+    },
+
+    async fetchUser() {
+        const res = await fetch("/users/me.json");
+        if (res.ok) {
+            const data = await res.json();
+            this.user_form.id = data.id;
+            this.user_form.first_name = data.first_name;
+            this.user_form.last_name = data.last_name;
+            this.user_form.email = data.email;
+            this.user_form.city = data.city;
+            this.user_form.bio = data.profile.bio;
+        }
+    },
+    
+    async updateProfile(){
+        if (!this.user_form.first_name.trim() || !this.user_form.last_name.trim()) {
+            console.warn('First name and last name cannot be empty');
+            return;
+        }
+
+        const response = await fetch(`/users/${this.user_form.id}.json`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify({
+                user: {
+                    first_name: this.user_form.first_name,
+                    last_name: this.user_form.last_name,
+                    email: this.user_form.email,
+                    city: this.user_form.city,
+                    profile_attributes: {
+                        bio: this.user_form.bio
+                    }
+                }
+            })
+        });
+
+        if (!response.ok) {
+            console.error('Failed to update profile:', response.statusText);
+            return;
+        }
+
+        const updatedUser = await response.json();
     },
 
     openProfileMenu(){
@@ -245,7 +298,6 @@ const Main = () => ({
                 console.error('Failed to update task tags:', res.statusText);
                 return;
             }
-            console.log('Task tags updated successfully', res);
             return res.json();
         })
     },
@@ -286,6 +338,12 @@ const Main = () => ({
             hour: '2-digit',
             minute: '2-digit'
         });
+    },
+
+    async openProfileEditMenu(id, first_name, last_name, email, city, bio) {
+        await this.fetchUser();
+        this.showProfileModal = true;
+        
     }
 
 })

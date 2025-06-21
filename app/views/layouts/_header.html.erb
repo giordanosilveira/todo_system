@@ -20,11 +20,11 @@
                 <% if current_user %>
                 <li class="flex items-center space-x-2 flex-nowrap hover:bg-gray-100 p-1 rounded-lg">
                     <i class="fas fa-user-edit fa-sm"></i> 
-                    <a 
-                        href="<%= edit_user_path(current_user) %>"
+                    <button
+                        x-on:click="openProfileEditMenu()"
                         class="text-gray-800 text-sm whitespace-nowrap">
                         Edit Profile
-                    </a>
+                    </button>
                 </li>
                 <% end %>
                 <%# if is an administrator, he can view all user %>
