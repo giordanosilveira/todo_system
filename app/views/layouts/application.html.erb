@@ -25,10 +25,11 @@
   </head>
 
   <body x-data="Main()" class="bg-gray-100 flex min-h-screen">
-    
+    <% if current_user %>
     <%= render "layouts/header" %>
+    <% end %>
 
-    <main class="bg-white w-full h-screen overflow-y-auto flex">
+    <main class="bg-white w-full h-full flex overflow-y-auto">
       <%= yield %>
     </main>
 
