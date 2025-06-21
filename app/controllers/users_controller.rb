@@ -10,27 +10,34 @@ class UsersController < ApplicationController
     @user.build_profile
   end
 
+  # GET /users/me
+  def me
+    render json: current_user.as_json(include: { profile: { only: [ :bio ] } }, except: [ :password_digest ])
+  end
+
   def edit
     @user.build_profile if @user.profile.nil?
   end
 
   def update
-    current_password = params.dig(:user, :current_password)
+    user = current_user
 
-    if current_password.present? && !@user.authenticate(current_password)
-      @user.errors.add(:current_password, "está incorreta")
-      render :edit, status: :unprocessable_entity and return
+    # Valida senha atual se enviada
+    if params[:user][:current_password].present? &&
+       !user.authenticate(params[:user][:current_password])
+      return render json: { error: "Senha atual incorreta" }, status: :unprocessable_entity
     end
 
+    # Atualiza senha se enviada
     if params[:user][:password].present?
-      @user.password = params[:user][:password]
-      @user.password_confirmation = params[:user][:password_confirmation]
+      user.password = params[:user][:password]
+      user.password_confirmation = params[:user][:password_confirmation]
     end
 
-    if @user.update(user_params)
-      redirect_to root_path, notice: "Perfil atualizado com sucesso!"
+    if user.update(user_params)
+      render json: user, status: :ok
     else
-      render :edit, status: :unprocessable_entity
+      render json: user.errors, status: :unprocessable_entity
     end
   end
 
