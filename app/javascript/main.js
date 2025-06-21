@@ -123,6 +123,70 @@ const Main = () => ({
         this.showDeleteModal = false;   // Fecha o modal de exclusão
         this.showTaskForm = false;      // Fecha o formulário de tarefa
     },
+    
+    async removeTagFromTask(tag_id) {
+        const tagIndex = this.tags.findIndex(t => t.id === tag_id);
+        if (tagIndex === -1) return; // Tag not found in the task
+
+        this.tags.splice(tagIndex, 1); // Remove the tag from the local array
+
+        if (!this.task_id) {
+            console.error('No task selected to remove tag');
+            return;
+        }
+
+        const updatedIds = this.tags.map(t => t.id);
+        fetch(`/tasks/${this.task_id}.json`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': this.getCSRFToken()
+            },
+            body: JSON.stringify({ task: { tag_ids: updatedIds } })
+        }).then(res => {
+            if (!res.ok) {
+                console.error('Failed to update task tags:', res.statusText);
+                return;
+            }
+            console.log('Task tags updated successfully', res);
+            return res.json();
+        });
+
+    },
+
+    async deleteTag(tag_id) {
+        const tag = this.allTags.find(t => t.id === tag_id);
+        if (!tag) {
+            console.error('Tag not found for deletion');
+            return;
+        }
+        const tag_task_index = this.tags.findIndex(t => t.id === tag_id);
+        if (tag_task_index !== -1) await this.removeTagFromTask(tag_id); // Remove tag from the current task
+        
+        this.tasks.forEach(task => {
+            const taskTagIndex = task.tags.findIndex(t => t.id === tag_id);
+            if (taskTagIndex !== -1) {
+                task.tags.splice(taskTagIndex, 1); // Remove tag from all tasks
+            }
+        });
+
+        // Now delete the tag from the server
+        const response = await fetch(`/tags/${tag_id}.json`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-Token': this.getCSRFToken()
+            }
+        });
+        if (!response.ok) {
+            console.error(`Failed to delete tag ${tag_id}:`, response.statusText);
+            return;
+        }
+        this.allTags = this.allTags.filter(t => t.id !== tag_id); // Remove tag from the list of all tags
+        this.filteredTags = this.filteredTags.filter(t => t.id !== tag_id); // Remove tag from the filtered list
+        console.log(`Tag ${tag_id} deleted successfully`);
+    },
+
+
 
     openDeleteTaskModal(taks_index){
         const task = this.tasks[taks_index];
@@ -141,7 +205,7 @@ const Main = () => ({
     __selectTask(task){
         this.$refs.task_title.value = task.title;
         this.$refs.task_description.value = task.description;
-        this.$refs.task_created_at.innerText = task.created_at;
+        this.$refs.task_created_at.innerText = this.formatDate(task.created_at);
         this.$refs.task_done.checked = task.done;
         this.tags = task.tags || [];
     },
@@ -208,6 +272,17 @@ const Main = () => ({
         this.filteredTags = this.allTags.filter(tag => 
             tag.name.toLowerCase().includes(search)
         );
+    },
+
+    formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('pt-BR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
     }
 
 })

@@ -55,7 +55,7 @@
       x-on:input.debounce.800ms="updateTask('title')" 
       x-model="form.title" 
       x-ref="task_title" 
-      class="p-1 w-full focus text-purple-400 text-lg font-semibold focus:outline-none focus:ring-1 focus:ring-purple-400 rounded-lg" 
+      class="mt-2 p-1 w-full focus text-purple-400 text-lg font-semibold focus:outline-none focus:ring-1 focus:ring-purple-400 rounded-lg" 
       type="text">
     <textarea
       x-on:input.debounce.800ms="updateTask('description')" 
@@ -67,7 +67,16 @@
   <footer class="flex items-center justify-between0">
     <nav class="p-2 flex items-center gap-2 flex-wrap">
       <template x-for="tag in tags" :key="tag.id">
-        <p class="bg-purple-100 text-purple-500 px-2 py-1 rounded-full text-xs" x-text="tag.name"></p>
+        <div class="relative">
+          <div 
+            x-on:click="removeTagFromTask(tag.id)"
+            class="cursor-pointer size-3 rounded-full bg-purple-300 flex justify-center items-center absolute -top-1 -right-1 z-10">
+            <i
+              class="fa-solid fa-xmark fa-xs text-purple-500 cursor-pointer text-xs">
+            </i>
+          </div>
+          <p class="bg-purple-100 text-purple-500 px-2 py-1 rounded-full text-xs" x-text="tag.name"></p>
+        </div>
       </template>
       
       <button 
@@ -86,9 +95,12 @@
             placeholder="Buscar ou criar tag..." 
             class="px-2 py-1 w-full mb-1 text-xs outline-none font-thin"/>
         
-          <div class="space-y-2 px-4 max-h-48 overflow-y-auto text-[#1d1d1d] font-thin">
+          <div class="space-y-2 px-3 max-h-48 overflow-y-auto text-[#1d1d1d] font-thin">
             <template x-for="tag in filteredTags" :key="tag.id">
-              <p @click="addTagToTask(tag)" class="cursor-pointer text-left hover:bg-purple-100 p-0.5 rounded-2xl text-xs" x-text="tag.name"></p>
+              <div class="flex items-center justify-between">
+                <p x-on:click="addTagToTask(tag)" class="cursor-pointer text-left hover:bg-purple-100 p-0.5 rounded-2xl text-xs" x-text="tag.name"></p>
+                <i x-on:click="deleteTag(tag.id)" class="fa-solid fa-trash fa-xs text-green-300 ml-2"></i>
+              </div>
             </template>
           </div>
 
