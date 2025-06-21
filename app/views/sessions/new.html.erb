@@ -1,11 +1,31 @@
-<h1>Login</h1>
+<div class="flex flex-col h-screen w-screen bg-[#F9F9F9]">
+  <header class="w-full flex justify-between items-center py-4 px-12">
+    <div class="flex items-center">
+      <figure class="size-20 bg-cover bg-center relative" style="background-image: url('<%= asset_path('logo.png') %>');">
+        <h1 class="absolute left-16 top-[29%] text-2xl font-bold text-[#553F99]">Pendz</h1>
+      </figure>
+    </div>
+    <div class="flex items-center">
+      <p class="font-thin text-gray-600 text-sm">Ainda não tem conta?</p>
+      <button class="ml-2 px-4 py-2 bg-[#553F99] text-white rounded hover:bg-[#402b7a]">
+        <%= link_to "Cadastre-se", new_user_path, class: "text-white" %>
+      </button>
+    </div>
+  </header>
+  <main class="flex-1 flex items-center justify-center">
+    <form class="bg-white p-8 rounded shadow-md w-1/4" action="<%= sessions_path %>" method="post">
+      <h2 class="text-2xl font-bold text-center mb-6 text-[#1d1d1d]">Login</h2>
+      <div class="mb-4">
+        <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+        <input type="email" name="email" id="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+      </div>
+      <div class="mb-6">
+        <label for="password" class="block text-sm font-medium text-gray-700">Senha</label>
+        <input type="password" name="password" id="password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+      </div>
+      <button type="submit" class="w-full bg-[#553F99] text-white py-2 rounded hover:bg-[#402b7a] cursor-pointer">Entrar</button>
+  </main> 
+</div>
 
-<%= form_with url: sessions_path do %>
-  <%= label_tag :email %>
-  <%= text_field_tag :email %>
 
-  <%= label_tag :password %>
-  <%= password_field_tag :password %>
 
-  <%= submit_tag "Login" %>
-<% end %>
