@@ -6,6 +6,9 @@ Rails.application.routes.draw do
 
   # Usuários (cadastro)
   resources :users, only: [ :new, :create, :index, :edit, :update ]
+  get "/users/me", to: "users#me"
+  patch "/users/me", to: "users#update_me"
+
 
   # Tarefas (CRUD completo)
   resources :tasks
