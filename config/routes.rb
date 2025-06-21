@@ -5,7 +5,7 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: "logout"
 
   # Usuários (cadastro)
-  resources :users, only: [ :new, :create ]
+  resources :users, only: [ :new, :create, :index, :edit, :update ]
 
   # Tarefas (CRUD completo)
   resources :tasks
