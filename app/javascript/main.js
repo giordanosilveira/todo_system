@@ -22,6 +22,7 @@ const Main = () => ({
     },
 
     showDeleteModal: false,
+    profileMenuOpen: false,
 
     async init(){
         await this.fetchTasks();
@@ -186,7 +187,9 @@ const Main = () => ({
         console.log(`Tag ${tag_id} deleted successfully`);
     },
 
-
+    openProfileMenu(){
+        this.profileMenuOpen = !this.profileMenuOpen;
+    },
 
     openDeleteTaskModal(taks_index){
         const task = this.tasks[taks_index];
