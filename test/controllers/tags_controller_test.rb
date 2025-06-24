@@ -1,38 +1,51 @@
 require "test_helper"
 
 class TagsControllerTest < ActionDispatch::IntegrationTest
-  test "should get index" do
-    get tags_index_url
+  setup do
+    @admin = users(:admin)
+    @user = users(:one)
+    @tag = tags(:one) # se tiver tags.yml
+  end
+
+  test "usuário autenticado deve acessar index" do
+    login_as(@user)
+    get tags_url
     assert_response :success
   end
 
-  test "should get show" do
-    get tags_show_url
-    assert_response :success
+  test "usuário comum NÃO pode criar tag" do
+    login_as(@user)
+    post tags_url, params: { tag: { name: "Nova" } }
+    assert_response :forbidden
   end
 
-  test "should get new" do
-    get tags_new_url
-    assert_response :success
+  test "admin pode criar tag" do
+    login_as(@admin)
+    assert_difference("Tag.count") do
+      post tags_url, params: { tag: { name: "Nova" } }, as: :json
+    end
+    assert_response :created
   end
 
-  test "should get create" do
-    get tags_create_url
-    assert_response :success
+  test "admin pode atualizar tag" do
+    login_as(@admin)
+    patch tag_url(@tag), params: { tag: { name: "Atualizada" } }
+    assert_redirected_to tags_path
+    @tag.reload
+    assert_equal "Atualizada", @tag.name
   end
 
-  test "should get edit" do
-    get tags_edit_url
-    assert_response :success
+  test "admin pode deletar tag" do
+    login_as(@admin)
+    assert_difference("Tag.count", -1) do
+      delete tag_url(@tag), as: :json
+    end
+    assert_response :no_content
   end
 
-  test "should get update" do
-    get tags_update_url
-    assert_response :success
-  end
+  private
 
-  test "should get destroy" do
-    get tags_destroy_url
-    assert_response :success
+  def login_as(user)
+    post sessions_url, params: { email: user.email, password: "password" }
   end
 end

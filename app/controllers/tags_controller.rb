@@ -59,4 +59,13 @@ class TagsController < ApplicationController
   def tag_params
     params.require(:tag).permit(:name)
   end
+
+  def require_admin
+    unless current_user&.admin?
+      respond_to do |format|
+        format.html { head :forbidden }
+        format.json { render json: { error: "Acesso não autorizado." }, status: :forbidden }
+      end
+    end
+  end
 end

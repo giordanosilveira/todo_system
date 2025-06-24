@@ -1,23 +1,56 @@
 require "test_helper"
 
 class TasksControllerTest < ActionDispatch::IntegrationTest
-  test "should get index" do
-    get tasks_index_url
-    assert_response :success
+  setup do
+    @user = users(:one)
+    @admin = users(:admin)
+    @task = tasks(:one)
+    sign_in_as(@user)
   end
 
-  test "should get show" do
-    get tasks_show_url
+  test "should get index" do
+    get tasks_url
     assert_response :success
   end
 
   test "should get new" do
-    get tasks_new_url
+    get new_task_url
+    assert_response :success
+  end
+
+  test "should create task" do
+    assert_difference("Task.count") do
+      post tasks_url, params: { task: { title: "Nova tarefa", description: "Descrição", done: false } }
+    end
+    assert_redirected_to tasks_path
+  end
+
+  test "should show task" do
+    get task_url(@task)
     assert_response :success
   end
 
   test "should get edit" do
-    get tasks_edit_url
+    get edit_task_url(@task)
     assert_response :success
+  end
+
+  test "should update task" do
+    patch task_url(@task), params: { task: { title: "Atualizado" } }
+    assert_redirected_to task_path(@task)
+  end
+
+  test "should destroy task" do
+    assert_difference("Task.count", -1) do
+      delete task_url(@task)
+    end
+    assert_redirected_to tasks_path
+  end
+
+  private
+
+  # Helper for simulating login
+  def sign_in_as(user)
+    post sessions_url, params: { email: user.email, password: "password" }
   end
 end

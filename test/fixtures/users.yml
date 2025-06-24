@@ -1,0 +1,18 @@
+one:
+  first_name: João
+  last_name: Silva
+  email: joao@example.com
+  password_digest: <%= BCrypt::Password.create('password') %>
+
+admin:
+  first_name: Admin
+  last_name: User
+  email: admin@example.com
+  password_digest: <%= BCrypt::Password.create('password') %>
+  admin: true
+
+two:
+  first_name: Maria
+  last_name: Souza
+  email: maria@example.com
+  password_digest: <%= BCrypt::Password.create('password') %>
