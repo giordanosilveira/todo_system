@@ -5,9 +5,11 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: "logout"
 
   # Usuários (cadastro)
-  resources :users, only: [ :new, :create, :index, :edit, :update ]
   get "/users/me", to: "users#me"
+  get "/users/adm-list", to: "users#adm_list", as: "adm_list_users"
   patch "/users/me", to: "users#update_me"
+  delete "/users/delete_me", to: "users#delete_me"
+  resources :users, only: [ :new, :create, :index, :edit, :update, :destroy ]
 
 
   # Tarefas (CRUD completo)

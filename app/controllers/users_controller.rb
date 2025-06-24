@@ -15,6 +15,43 @@ class UsersController < ApplicationController
     render json: current_user.as_json(include: { profile: { only: [ :bio ] } }, except: [ :password_digest ])
   end
 
+  # DELETE /users/delete_me
+  # Delete current user account
+  def delete_me
+    if current_user.destroy
+      session[:user_id] = nil # Limpa a sessão
+      render json: { message: "Conta excluída com sucesso." }, status: :ok
+    else
+      render json: { error: "Erro ao excluir conta." }, status: :unprocessable_entity
+    end
+  end
+
+  # DELETE /users/:id
+  def destroy
+    user = User.find(params[:id])
+    if user == current_user || current_user.admin?
+      user.destroy
+      render json: { message: "Usuário excluído com sucesso." }, status: :ok
+    else
+      render json: { error: "Acesso não autorizado." }, status: :forbidden
+    end
+  end
+
+
+  # GET /users/adm-list
+  # List all users if current user is admin excluding himself
+  def adm_list
+    if current_user.admin?
+      @users = User.where.not(id: current_user.id).includes(:profile)
+      render json: @users.as_json(include: { profile: { only: [ :bio ] } }, except: [ :password_digest ])
+    else
+      render json: { error: "Acesso não autorizado." }, status: :forbidden
+    end
+  end
+
+  # GET /users/:id/edit
+  # Edit user profile (only for the user itself or admin)
+
   def edit
     @user.build_profile if @user.profile.nil?
   end
