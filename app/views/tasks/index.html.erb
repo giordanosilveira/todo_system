@@ -150,103 +150,181 @@
 <%# User Profile Modal %>
 <div
   class="flex justify-center items-center fixed h-full w-full bg-black/50 bg-opacity-50 inset-0 z-50"
-  x-show="showProfileModal">
+  x-show="ConfigurationModal.show">
   <div
-    x-on:click.away="showProfileModal = false"
+    x-on:click.away="ConfigurationModal.show = false"
     x-transition:enter="transition ease-out duration-300"
     x-transition:enter-start="opacity-0 scale-95"
     x-transition:enter-end="opacity-100 scale-100"
     x-transition:leave="transition ease-in duration-200"
     x-transition:leave-start="opacity-100 scale-100"
     x-transition:leave-end="opacity-0 scale-95"
-    class="bg-white w-1/3 rounded-lg shadow-lg p-4">
-    <header class="flex items-center justify-between gap-2 border-b border-gray-300">
-      <div class="flex items-center gap-2 mb-2">
-        <i class="fa-solid fa-user text-purple-500"></i>
-        <p class="text-purple-400 font-thin">Perfil do Usuário</p>
+    class="bg-white w-1/3 rounded-lg shadow-lg flex gap-2">
+    <aside class="p-4 bg-gray-200 rounded-l-lg border-l border-gray-300">
+      <nav class="list-none space-y-2 relative h-full">
+        <li
+          x-on:click="openConfigurationMenu(1)"
+          class="whitespace-nowrap text-purple-400 font-thin cursor-pointer p-1 hover:bg-purple-200 rounded-lg">
+          Perfil
+        </li>
+        <% if current_user&.admin? %>
+        <li
+          x-on:click="openConfigurationMenu(2)" 
+          class="whitespace-nowrap text-purple-400 font-thin cursor-pointer p-1 hover:bg-purple-200 rounded-lg">
+          Ver usuários
+        </li>
+        <% end %>
+        <li 
+          x-on:click="deleteAccount()"
+          class="absolute bottom-0 whitespace-nowrap text-red-500 font-thin cursor-pointer p-1 hover:bg-red-200 rounded-lg">
+          Excluir conta
+        </li>
+      </nav>
+    </aside>
+    <template x-if="ConfigurationModal.option == 1">
+      <div class="w-full p-4">
+        <header class="flex items-center justify-between gap-2 border-b border-gray-300">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-user text-purple-500"></i>
+            <p class="text-purple-400 font-thin">Perfil do Usuário</p>
+          </div>
+          <button @click="ConfigurationModal.show = false" class="cursor-pointer text-gray-500 hover:text-gray-700 mb-2">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <main class="py-4">
+          <div class="flex items-center gap-2">
+            <div class="w-1/2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Nome
+              </label>
+              <input 
+                type="text" 
+                x-model="user_form.first_name" 
+                placeholder="Nome" 
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              >
+            </div>
+            <div class="w-1/2">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Sobrenome
+              </label>
+              <input 
+                type="text" 
+                x-model="user_form.last_name" 
+                placeholder="Sobrenome" 
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              >
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-2/5">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Cidade
+              </label>
+              <input 
+                type="text" 
+                x-model="user_form.city" 
+                placeholder="Cidade" 
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              >
+            </div>
+            <div class="w-3/5">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <input 
+                type="text" 
+                x-model="user_form.email" 
+                placeholder="email" 
+                class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
+              >
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Bio
+            </label>
+            <textarea 
+              x-model="user_form.bio" 
+              placeholder="Escreva algo sobre você..." 
+              class="w-full h-24 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-400">
+            </textarea>
+          </div>
+        </main>
+        <footer class="flex items-center justify-between gap-2">
+          <button 
+            class="cursor-pointer px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600">
+            Trocar Senha
+          </button>
+          <div>
+            <button 
+              x-on:click="updateProfile()" 
+              class="cursor-pointer px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600">
+              Salvar
+            </button>
+            <button 
+              x-on:click="ConfigurationModal.show = false" 
+              class="cursor-pointer px-4 py-2 bg-gray-200 rounded-lg text-gray-700 hover:bg-gray-300">
+              Cancelar
+            </button>
+          </div>
+        </footer>
       </div>
-      <button @click="showProfileModal = false" class="cursor-pointer text-gray-500 hover:text-gray-700 mb-2">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </header>
-    <main class="py-4">
-      <div class="flex items-center gap-2">
-        <div class="w-1/2">
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Nome
-          </label>
-          <input 
-            type="text" 
-            x-model="user_form.first_name" 
-            placeholder="Nome" 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
-          >
-        </div>
-        <div class="w-1/2">
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Sobrenome
-          </label>
-          <input 
-            type="text" 
-            x-model="user_form.last_name" 
-            placeholder="Sobrenome" 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
-          >
-        </div>
+    </template>
+    <template x-if="ConfigurationModal.option == 2">
+      <div class="w-full p-4">
+        <header class="flex items-center justify-between gap-2 border-b border-gray-300">
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fa-solid fa-users text-purple-500"></i>
+            <p class="text-purple-400 font-thin">Usuários</p>
+          </div>
+          <button @click="ConfigurationModal.show = false" class="cursor-pointer text-gray-500 hover:text-gray-700 mb-2">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </header>
+        <main class="py-4 w-full">
+          <div class="overflow-x-auto w-full">
+            <table class="divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deletar?</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <template x-for="user in users" :key="user.id">
+                  <tr>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center">
+                        <div class="text-sm text-gray-900" x-text="user.first_name + ' ' + user.last_name"></div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="text-sm text-gray-900" x-text="user.email"></div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <i 
+                        x-on:click="deleteUser(user.id)" 
+                        class="fa-solid fa-trash-can text-red-500 cursor-pointer hover:text-red-700">
+                      </i>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table> 
+          </div>
+        </main>
+        <footer class="flex items-center justify-end gap-2">
+          <button 
+            x-on:click="ConfigurationModal.show = false"
+            class="cursor-pointer px-4 py-2 bg-gray-200 rounded-lg text-gray-700 hover:bg-gray-300">
+            Fechar
+          </button>
+        </footer>
       </div>
-      <div class="flex items-center gap-2">
-        <div class="w-2/5">
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Cidade
-          </label>
-          <input 
-            type="text" 
-            x-model="user_form.city" 
-            placeholder="Cidade" 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
-          >
-        </div>
-        <div class="w-3/5">
-          <label class="block text-sm font-medium text-gray-700 mb-1">
-            Email
-          </label>
-          <input 
-            type="text" 
-            x-model="user_form.email" 
-            placeholder="email" 
-            class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-1 focus:ring-purple-400"
-          >
-        </div>
-      </div>
-      <div class="mb-4">
-        <label class="block text-sm font-medium text-gray-700 mb-1">
-          Bio
-        </label>
-        <textarea 
-          x-model="user_form.bio" 
-          placeholder="Escreva algo sobre você..." 
-          class="w-full h-24 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-400">
-        </textarea>
-      </div>
-    </main>
-    <footer class="flex items-center justify-between gap-2">
-      <button 
-        class="cursor-pointer px-4 py-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600">
-        Trocar Senha
-      </button>
-      <div>
-        <button 
-          x-on:click="updateProfile()" 
-          class="cursor-pointer px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600">
-          Salvar
-        </button>
-        <button 
-          x-on:click="showProfileModal = false" 
-          class="cursor-pointer px-4 py-2 bg-gray-200 rounded-lg text-gray-700 hover:bg-gray-300">
-          Cancelar
-        </button>
-      </div>
-    </footer>
+    </template>
   </div>
 </div>
 

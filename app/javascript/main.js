@@ -24,7 +24,12 @@ const Main = () => ({
     showDeleteModal: false,
     profileMenuOpen: false,
 
-    showProfileModal: false,
+    ConfigurationModal: {
+        show: false,
+        option: 1,
+    },
+    users: [],
+
     user_form: {
         id: 0,
         first_name: '',
@@ -206,6 +211,22 @@ const Main = () => ({
             this.user_form.bio = data.profile.bio;
         }
     },
+
+    async fetchUsers() {
+        const res = await fetch("/users/adm-list.json");
+        if (res.ok) {
+            const data = await res.json();
+            this.users = data.map(user => ({
+                id: user.id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                email: user.email
+            }));
+            console.log('Users fetched successfully:', this.users);
+        } else {
+            console.error('Failed to fetch users:', res.statusText);
+        }
+    },
     
     async updateProfile(){
         if (!this.user_form.first_name.trim() || !this.user_form.last_name.trim()) {
@@ -238,6 +259,39 @@ const Main = () => ({
         }
 
         const updatedUser = await response.json();
+    },
+
+    async deleteUser(user_id) {
+        if (!user_id) {
+            console.error('No user selected for deletion');
+            return;
+        }
+        const response = await fetch(`/users/${user_id}.json`, {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-Token': this.getCSRFToken()
+            }
+        });
+        if (!response.ok) {
+            console.error(`Failed to delete user ${user_id}:`, response.statusText);
+            return;
+        }
+        this.users = this.users.filter(user => user.id !== user_id);
+    },
+
+    async deleteAccount() {
+        const response = await fetch('/users/delete_me.json', {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-Token': this.getCSRFToken()
+            }
+        });
+        if (!response.ok) {
+            console.error('Failed to delete account:', response.statusText);
+            return;
+        }
+        // Optionally, redirect or show a success message
+        window.location.href = '/'; // Redirect to home page after deletion
     },
 
     openProfileMenu(){
@@ -340,10 +394,11 @@ const Main = () => ({
         });
     },
 
-    async openProfileEditMenu(id, first_name, last_name, email, city, bio) {
-        await this.fetchUser();
-        this.showProfileModal = true;
-        
+    async openConfigurationMenu(option = 1) {
+        this.ConfigurationModal.show = true;
+        this.ConfigurationModal.option = option;
+        if (option === 1) await this.fetchUser();
+        else if (option === 2) await this.fetchUsers();  
     }
 
 })
