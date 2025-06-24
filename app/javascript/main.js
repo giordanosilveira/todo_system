@@ -36,7 +36,9 @@ const Main = () => ({
         last_name: '',
         email: '',
         city: '',
-        bio: ''
+        bio: '',
+        password: '',
+        password_confirmation: '',
     },
 
 
@@ -137,6 +139,8 @@ const Main = () => ({
         this.task_id = 0;               // Reseta o ID da tarefa selecionada
         this.showDeleteModal = false;   // Fecha o modal de exclusão
         this.showTaskForm = false;      // Fecha o formulário de tarefa
+
+        alert('Task deleted successfully!');
     },
     
     async removeTagFromTask(tag_id) {
@@ -197,6 +201,7 @@ const Main = () => ({
         }
         this.allTags = this.allTags.filter(t => t.id !== tag_id); // Remove tag from the list of all tags
         this.filteredTags = this.filteredTags.filter(t => t.id !== tag_id); // Remove tag from the filtered list
+        alert('Tag deleted successfully!');
     },
 
     async fetchUser() {
@@ -248,7 +253,9 @@ const Main = () => ({
                     city: this.user_form.city,
                     profile_attributes: {
                         bio: this.user_form.bio
-                    }
+                    },
+                    password: this.user_form.password,
+                    password_confirmation: this.user_form.password_confirmation,
                 }
             })
         });
@@ -257,8 +264,7 @@ const Main = () => ({
             console.error('Failed to update profile:', response.statusText);
             return;
         }
-
-        const updatedUser = await response.json();
+        alert('Profile updated successfully!');
     },
 
     async deleteUser(user_id) {
@@ -277,6 +283,7 @@ const Main = () => ({
             return;
         }
         this.users = this.users.filter(user => user.id !== user_id);
+        alert('User deleted successfully!');
     },
 
     async deleteAccount() {
@@ -292,6 +299,7 @@ const Main = () => ({
         }
         // Optionally, redirect or show a success message
         window.location.href = '/'; // Redirect to home page after deletion
+        alert('Account deleted successfully!'); 
     },
 
     openProfileMenu(){
