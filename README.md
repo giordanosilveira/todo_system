@@ -149,3 +149,43 @@ Todas as requisições que alteram dados enviam o token CSRF, garantindo proteç
 
 #### Resumo
 O JavaScript do projeto é responsável por toda a experiência dinâmica e responsiva da aplicação, tornando o uso mais fluido e moderno, e está centralizado principalmente no arquivo `app/javascript/main.js`.
+
+## O que é Alpine.js? Comparação com jQuery e outros frameworks
+
+**Alpine.js** é um framework JavaScript minimalista para adicionar interatividade reativa diretamente no HTML, inspirado em frameworks modernos como Vue.js, mas com uma abordagem muito mais leve e simples. Ele permite criar componentes dinâmicos usando apenas atributos no HTML, sem a necessidade de uma estrutura complexa ou build tools.
+
+### Características do Alpine.js
+- Sintaxe declarativa e intuitiva, baseada em atributos (ex: `x-data`, `x-on`, `x-model`).
+- Não exige build step: basta importar o script e usar.
+- Ideal para adicionar pequenas interatividades em projetos server-rendered (como Rails, Laravel, Django).
+- Reatividade e manipulação de estado local diretamente no HTML.
+- Tamanho reduzido (~10kb minificado).
+
+#### Exemplo de uso Alpine.js
+```html
+<div x-data="{ open: false }">
+  <button x-on:click="open = !open">Abrir</button>
+  <div x-show="open">Conteúdo do modal</div>
+</div>
+```
+
+### Comparação com jQuery
+| Característica         | Alpine.js                        | jQuery                      |
+|-----------------------|----------------------------------|-----------------------------|
+| Paradigma             | Declarativo, reativo             | Imperativo, manipulativo    |
+| Sintaxe               | Atributos no HTML                | Seletores e métodos JS      |
+| Tamanho               | Muito leve (~10kb)               | Médio (~90kb)               |
+| Reatividade           | Sim (estado local reativo)       | Não (precisa manipular DOM) |
+| Aprendizado           | Muito fácil                      | Fácil                       |
+| Build step            | Não necessário                   | Não necessário              |
+| Integração            | Ótima com server-rendered        | Ótima com server-rendered   |
+| Componentização       | Sim (mini componentes)           | Não                         |
+| Modernidade           | Atual, inspirado em Vue/React    | Mais antigo                 |
+
+### Quando usar Alpine.js?
+- Quando você quer adicionar interatividade leve e reatividade sem a complexidade de frameworks grandes (React, Vue, Angular).
+- Projetos server-rendered (Rails, Laravel, etc) que precisam de um pouco de JS moderno sem SPA.
+- Substituir jQuery para manipulação de UI, modais, menus, formulários dinâmicos, etc.
+
+### Resumindo
+Alpine.js é uma alternativa moderna, leve e declarativa ao jQuery para adicionar interatividade em páginas HTML, sendo ideal para projetos Rails que não querem a complexidade de SPAs, mas desejam recursos reativos e componentes simples.
