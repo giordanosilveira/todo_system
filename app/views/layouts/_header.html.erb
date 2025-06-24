@@ -19,15 +19,25 @@
             <ul class="space-y-2 w-full">
                 <% if current_user %>
                 <li class="flex items-center space-x-2 flex-nowrap hover:bg-gray-100 p-1 rounded-lg">
-                    <i class="fas fa-user-edit fa-sm"></i> 
+                    <i class="fa-solid fa-gear fa-sm"></i>
                     <button
-                        x-on:click="openProfileEditMenu()"
+                        x-on:click="openConfigurationMenu(1)"
                         class="text-gray-800 text-sm whitespace-nowrap">
-                        Edit Profile
+                        Configurações
                     </button>
                 </li>
                 <% end %>
                 <%# if is an administrator, he can view all user %>
+                <% if current_user&.admin? %>
+                <li class="flex items-center space-x-2 flex-nowrap hover:bg-gray-100 p-1 rounded-lg">
+                    <i class="fas fa-users fa-sm"></i>
+                    <button 
+                        x-on:click="openConfigurationMenu(2)"
+                        class="text-gray-800 text-sm whitespace-nowrap">
+                        View Users
+                    </button>
+                </li>
+                <% end %>
                 <% if current_user %>
                 <li class="flex items-center space-x-2 flex-nowrap hover:bg-gray-100 p-1 rounded-lg">
                     <i class="fas fa-sign-out-alt fa-sm"></i>
